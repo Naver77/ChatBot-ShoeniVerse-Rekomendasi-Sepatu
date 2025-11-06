@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>ShoeniVerse</title>
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://fonts.googleapis.com/css2?family=Zalando+Sans+SemiExpanded:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+  :root {
+    /* Core brand */
+    --brand: #ff6900;
+    --brand-700: #e65f00;
+    --accent: #0ea5e9;
+    --accent-700: #0284c7;
+
+    /* Neutral canvas */
+    --text-dark: #0f172a;
+    --text-mid: #334155;
+    --text-light: #f8fafc;
+
+    --surface: rgba(255,255,255,0.96);
+    --surface-subtle: #f4f6f8;
+    --line: #e5e7eb;
+
+    /* Chat colors */
+    --chat-bg: var(--surface);
+    --bot-bubble: #f8fafc;
+    --user-bubble: #ff6900;
+    --timestamp-color: #64748b;
+
+    /* Header */
+    --primary-color: #111827;
+    --primary-dark: #0b1220;
+    --primary-light: #1f2937;
+
+    /* States */
+    --error-color: #ef4444;
+    --warning-color: #f59e0b;
+    --info-color: #0ea5e9;
+
+    /* FX */
+    --shadow: 0 10px 30px rgba(2,6,23,0.15);
+    --bg-gradient: linear-gradient(135deg, #0f172a 0%, #111827 100%);
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+
+  body{
+    font-family:'Poppins',sans-serif;
+    background:var(--bg-gradient);
+    min-height:100vh;
+    color:var(--text-dark);
+    margin:0;
+    padding:0;
+  }
+
+  .chat-container{
+    width:100%;
+    max-width:none;
+    margin:0;
+    background:var(--chat-bg);
+    border-radius:0;
+    box-shadow:none;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    height:100vh;
+    max-height:none;
+    transition:.3s;
+    position:relative;
+  }
+
+  /* Header */
+  .chat-header{
+    background:
+      radial-gradient(1200px 300px at 80% -50%, rgba(14,165,233,.35), transparent 60%),
+      radial-gradient(900px 250px at 0% 0%, rgba(255,105,0,.35), transparent 55%),
+      var(--primary-color);
+    color:#fff;
+    padding:18px 25px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    box-shadow:0 2px 10px rgba(0,0,0,.15);
+    position:relative;
+    z-index:10;
+  }
+
+  .chat-title{
+    font-family:"Zalando Sans SemiExpanded",sans-serif;
+    font-optical-sizing:auto;
+    font-size:1.5rem;
+    font-weight:700;
+    letter-spacing:.5px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+
+  .menu{display:flex;gap:10px}
+  .menu-btn{
+    background:rgba(255,255,255,.15);
+    border:none;
+    color:#fff;
+    width:36px;
+    height:36px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    transition:.2s;
+  }
+  .menu-btn:hover{background:rgba(255,255,255,.25);transform:scale(1.05)}
+  .menu-btn i{font-size:16px}
+
+  .dropdown-content{
+    display:none;
+    position:absolute;
+    right:25px;
+    top:70px;
+    background:#fff;
+    min-width:200px;
+    border-radius:12px;
+    box-shadow:0 20px 40px rgba(2,6,23,.15);
+    z-index:100;
+    overflow:hidden;
+  }
+  .dropdown-content a,
+  .dropdown-content button{
+    color:var(--text-dark);
+    padding:12px 16px;
+    text-decoration:none;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    transition:background .2s;
+    border:none;
+    background:none;
+    width:100%;
+    text-align:left;
+    font-family:'Poppins',sans-serif;
+  }
+  .dropdown-content a:hover,
+  .dropdown-content button:hover{background:var(--surface-subtle)}
+  .dropdown-content i{width:20px;text-align:center}
+  .show{display:block;animation:fadeIn .3s}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+
+  /* History + welcome */
+  .history{
+    flex:1;
+    overflow-y:auto;
+    padding:20px;
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+    scroll-behavior:smooth;
+    position:relative;
+  }
+  .welcome-message{
+    text-align:center;
+    padding:20px;
+    margin-bottom:20px;
+    background:linear-gradient(180deg, rgba(14,165,233,0.08), rgba(255,105,0,0.08));
+    border-radius:14px;
+    border:1px solid rgba(148,163,184,.25);
+  }
+  .welcome-message h2{
+    color:var(--primary-color);
+    margin-bottom:8px;
+    font-family:"Zalando Sans SemiExpanded",sans-serif;
+    font-weight:700;
+  }
+  .welcome-message p{color:var(--text-mid);font-size:.95rem}
+
+  /* Messages */
+  .message-row{display:flex;align-items:flex-start;gap:12px;animation:messageAppear .3s ease-out}
+  @keyframes messageAppear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  .message-row.user{justify-content:flex-end}
+  .avatar{
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    background:var(--brand);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+    flex-shrink:0;
+    font-size:18px;
+  }
+  .avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+  .message-content{
+    display:flex;
+    flex-direction:column;
+    max-width:75%;
+  }
+  .message-row.user .message-content{
+    max-width:60%;
+  }
+
+  .bubble{
+    padding:12px 16px;
+    border-radius:18px;
+    font-size:.95rem;
+    line-height:1.55;
+    word-break:break-word;
+    box-shadow:0 2px 6px rgba(2,6,23,.06);
+    border:1px solid rgba(148,163,184,.25);
+    white-space:pre-line;
+  }
+  .bubble.user{
+    background:rgba(255,105,0,0.06);
+    color:var(--primary-color);
+    border:1px solid rgba(255,105,0,0.4);
+    border-radius:18px 18px 4px 18px;
+    font-size:.9rem;
+    padding:10px 14px;
+    opacity:.95;
+  }
+  .bubble.bot{
+    background:var(--bot-bubble);
+    color:var(--text-dark);
+    border-radius:18px 18px 18px 4px;
+    max-width:70ch;
+  }
+
+  .timestamp{
+    font-size:.72rem;
+    color:var(--timestamp-color);
+    margin-top:4px;
+    align-self:flex-end;
+  }
+
+  /* Alerts */
+  .error{
+    color:#fff;
+    background:linear-gradient(135deg,#ef4444,#dc2626);
+    padding:10px 15px;
+    border-radius:10px;
+    margin:10px 20px;
+    text-align:center;
+    font-size:.9rem;
+    box-shadow:0 10px 20px rgba(239,68,68,.2);
+  }
+
+  /* Composer */
+  .chat-form{
+    display:flex;
+    padding:15px 20px;
+    background:var(--surface-subtle);
+    border-top:1px solid var(--line);
+    position:relative;
+  }
+  .chat-input-container{
+    flex:1;
+    position:relative;
+    display:flex;
+    align-items:center;
+  }
+  .chat-input{
+    width:100%;
+    padding:12px 50px 12px 15px;
+    border-radius:25px;
+    border:2px solid var(--line);
+    font-size:.95rem;
+    background:#fff;
+    color:var(--text-dark);
+    outline:none;
+    transition:.25s;
+    font-family:'Poppins',sans-serif;
+  }
+  .chat-input:focus{border-color:rgba(14,165,233,.6);box-shadow:0 0 0 4px rgba(14,165,233,.12)}
+  .send-btn{
+    position:absolute;
+    right:5px;
+    background:var(--brand);
+    color:#fff;
+    border:none;
+    width:36px;
+    height:36px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    transition:.2s;
+  }
+  .send-btn:hover{background:var(--brand-700);transform:scale(1.05)}
+  .send-btn:disabled{background:#cbd5e1;cursor:not-allowed;transform:none}
+  .send-btn i{font-size:16px}
+
+  /* Loading */
+  .loading{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:10px 15px;
+    background:var(--bot-bubble);
+    border-radius:18px;
+    width:fit-content;
+    margin-left:52px;
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:bounce 1.2s infinite}
+  .dot:nth-child(2){animation-delay:.2s}
+  .dot:nth-child(3){animation-delay:.4s}
+  @keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+  .loading-text{color:var(--text-mid);font-size:.9rem}
+
+  /* Message formatting */
+  .bubble strong{font-weight:700;color:var(--primary-color)}
+  .bubble em{font-style:italic}
+  .bubble code{font-family:monospace;background:#f1f5f9;padding:2px 4px;border-radius:4px;font-size:.9em}
+  .bubble pre{background:#f1f5f9;padding:10px;border-radius:8px;overflow-x:auto;margin:8px 0}
+  .bubble pre code{background:transparent;padding:0}
+  .bubble ul,.bubble ol{padding-left:20px;margin:8px 0}
+  .bubble li{margin-bottom:4px}
+  .bubble a{color:var(--accent);text-decoration:none;font-weight:600}
+  .bubble a:hover{text-decoration:underline}
+  .bubble blockquote{border-left:3px solid var(--accent);padding-left:12px;margin:8px 0;color:var(--text-mid);background:rgba(14,165,233,.06);border-radius:6px}
+  .bubble .highlight-keyword{
+    background:rgba(14,165,233,0.12);
+    padding:0 2px;
+    border-radius:4px;
+    font-weight:600;
+    color:var(--primary-color);
+  }
+
+  /* Scrollbar */
+  .history::-webkit-scrollbar{width:8px}
+  .history::-webkit-scrollbar-track{background:#eef2f7;border-radius:10px}
+  .history::-webkit-scrollbar-thumb{background:var(--accent);border-radius:10px}
+  .history::-webkit-scrollbar-thumb:hover{background:var(--accent-700)}
+
+  /* Quick replies */
+  .quick-replies{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;animation:fadeIn .3s}
+  .quick-reply-btn{
+    background:rgba(255,105,0,.08);
+    border:1px solid rgba(255,105,0,.35);
+    color:var(--primary-color);
+    padding:6px 12px;
+    border-radius:14px;
+    font-size:.8rem;
+    cursor:pointer;
+    transition:.2s;
+  }
+  .quick-reply-btn:hover{background:rgba(255,105,0,.16);transform:translateY(-1px)}
+
+  /* Jump to bottom */
+  .jump-to-bottom{
+    position:absolute;
+    bottom:120px;
+    right:20px;
+    background:var(--accent);
+    color:#fff;
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    box-shadow:0 10px 20px rgba(2,6,23,.2);
+    opacity:0;
+    visibility:hidden;
+    transition:.3s;
+    z-index:5;
+  }
+  .jump-to-bottom.visible{opacity:1;visibility:visible}
+  .jump-to-bottom:hover{background:var(--accent-700);transform:translateY(-2px)}
+
+  /* Dark mode (opsional, belum ada tombol toggle) */
+  .dark-mode{
+    --text-dark:#e5e7eb;
+    --text-mid:#cbd5e1;
+    --chat-bg:rgba(17,24,39,0.92);
+    --bot-bubble:#111827;
+    --surface-subtle:#0b1220;
+    --line:#243040;
+    --bg-gradient:linear-gradient(135deg,#020617 0%,#0f172a 100%);
+    --timestamp-color:#94a3b8;
+    --shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  .dark-mode .bubble code,
+  .dark-mode .bubble pre{background:#0b1220}
+  .dark-mode .dropdown-content{background:#0b1220}
+  .dark-mode .dropdown-content a,
+  .dark-mode .dropdown-content button{color:#e5e7eb}
+  .dark-mode .dropdown-content a:hover,
+  .dark-mode .dropdown-content button:hover{background:#111827}
+  .dark-mode .welcome-message{
+    background:linear-gradient(180deg, rgba(14,165,233,0.12), rgba(255,105,0,0.12));
+    border-color:#1f2b3a;
+  }
+
+  /* Responsive */
+  @media (max-width:768px){
+    .chat-container{
+      height:100vh;
+      max-height:none;
+      margin:0;
+      border-radius:0;
+    }
+    .chat-header{padding:15px 20px}
+    .chat-title{font-size:1.3rem}
+    .history{padding:15px}
+    .message-content{max-width:85%}
+    .message-row.user .message-content{max-width:75%}
+    .bubble{font-size:.9rem;padding:10px 14px}
+    .avatar{width:36px;height:36px;font-size:16px}
+    .jump-to-bottom{bottom:130px;right:16px}
+  }
+  @media (max-width:480px){
+    .chat-header{padding:12px 15px}
+    .chat-title{font-size:1.2rem}
+    .history{padding:10px}
+    .message-content{max-width:90%}
+    .message-row.user .message-content{max-width:80%}
+    .bubble{font-size:.85rem;padding:8px 12px}
+    .avatar{width:32px;height:32px;font-size:14px}
+    .chat-form{padding:10px 15px}
+    .chat-input{padding:10px 45px 10px 12px;font-size:.9rem}
+    .send-btn{width:32px;height:32px}
+    .quick-replies{gap:6px}
+    .quick-reply-btn{padding:4px 8px;font-size:.7rem}
+  }
+</style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="chat-title">ShoeniVerse</div>
+            <div class="menu">
+                <button class="menu-btn" id="menu-btn" aria-label="Menu">
+                    <i class="fas fa-ellipsis-v"></i>
+                </button>
+                <div class="dropdown-content" id="dropdown-content">
+                    <a href="{{ url_for('settings') }}"><i class="fas fa-cog"></i>Settings</a>
+                    <form action="{{ url_for('reset') }}" method="post">
+                        <button type="submit" onclick="return confirm('Reset history chat?')">
+                            <i class="fas fa-trash-alt"></i>Reset History
+                        </button>
+                    </form>
+                    <a href="https://iwancilibur.my.id" id="help-btn"><i class="fas fa-question-circle"></i>Help</a>
+                </div>
+            </div>
+        </div>
+
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+
+        <div class="history" id="history">
+            <div class="welcome-message">
+                <h2>👟 Selamat Datang di Sole-OneBot Assistant</h2>
+                <p>
+                    Temukan sepatu yang paling cocok dengan gaya dan aktivitas harian.  
+                    Cukup ajukan pertanyaan atau pilih rekomendasi cepat di bawah ini:
+                </p>
+                <div class="quick-replies">
+                    <button class="quick-reply-btn">Rekomendasikan sepatu untuk jalan santai</button>
+                    <button class="quick-reply-btn">Saya butuh sepatu untuk olahraga</button>
+                    <button class="quick-reply-btn">Bandingkan dua model sepatu</button>
+                </div>
+            </div>
+
+            {% for h in history %}
+                {% if h.user %}
+                    <div class="message-row user">
+                        <div class="message-content">
+                            <div class="bubble user">{{ h.user }}</div>
+                            <div class="timestamp">{{ h.timestamp if h.timestamp else '' }}</div>
+                        </div>
+                    </div>
+                {% endif %}
+                
+                {% if h.bot %}
+                    <div class="message-row">
+                        <div class="avatar">
+                            <img src="{{ url_for('static', filename='bot_avatar.png') }}" alt="Bot Avatar">
+                        </div>
+                        <div class="message-content">
+                            <div class="bubble bot">{{ h.bot }}</div>
+                            <div class="timestamp">{{ h.timestamp if h.timestamp else '' }}</div>
+                        </div>
+                    </div>
+                {% endif %}
+            {% endfor %}
+            
+            <div id="loading-indicator" class="loading" style="display:none;">
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="loading-text">Menunggu balasan...</div>
+            </div>
+        </div>
+
+        <button class="jump-to-bottom" id="jump-to-bottom" title="Scroll to bottom">
+            <i class="fas fa-arrow-down"></i>
+        </button>
+
+        <form method="post" class="chat-form" id="chat-form" autocomplete="off">
+            <div class="chat-input-container">
+                <input type="text" name="message" id="message-input" class="chat-input" placeholder="Ketik pesan..." required autofocus>
+                <button type="submit" class="send-btn" aria-label="Send message" id="send-btn">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </form>
+
+        <footer style="text-align:center;padding:10px 10px 16px;font-size:.9rem;color:#64748b;background:#f8fafc;border-top:1px solid #e5e7eb">
+            <p style="margin:5px 0;">
+                © 2025 <a href="https://tempeversegroup.com" target="_blank" style="color:#0ea5e9;text-decoration:none;font-weight:600">ShoeniVerse Group</a> • Crafted with ❤️ & dedication
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        const BOT_AVATAR_URL = "{{ url_for('static', filename='bot_avatar.png') }}";
+
+        function getCurrentTimestamp() {
+            const now = new Date();
+            const timeOptions = { hour: '2-digit', minute: '2-digit' };
+            const dateOptions = { day: 'numeric', month: 'long', year: 'numeric' };
+            const timeString = now.toLocaleTimeString('id-ID', timeOptions);
+            const dateString = now.toLocaleDateString('id-ID', dateOptions);
+            return `${timeString} • ${dateString}`;
+        }
+
+        // Format & highlight bot messages
+        function formatMessages() {
+            const keywords = [
+                'sepatu lari','sepatu basket','sepatu futsal','sepatu hiking',
+                'sepatu kasual','sepatu formal','running shoes','sport shoes',
+                'sneakers','boots','sandal','lari','basket','futsal','gym','training'
+            ];
+
+            document.querySelectorAll('.bubble.bot').forEach(bubble => {
+                let content = bubble.innerHTML;
+
+                // **bold**
+                content = content.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                // *italic*
+                content = content.replace(/\*(.*?)\*/g, '<em>$1</em>');
+                // lists
+                content = content.replace(/^([-*•] .*)(\n[-*•] .*)*/gm, function(match) {
+                    const items = match.split(/\n[-*•] /);
+                    let html = '<ul>';
+                    items.forEach((item, index) => {
+                        if (item.trim()) {
+                            html += `<li>${index === 0 ? item.replace(/^[-*•] /, '') : item}</li>`;
+                        }
+                    });
+                    html += '</ul>';
+                    return html;
+                });
+                // numbered lists
+                content = content.replace(/^(\d+\..*)(\n\d+\..*)*/gm, function(match) {
+                    const items = match.split(/\n\d+\./);
+                    let html = '<ol>';
+                    items.forEach((item, index) => {
+                        if (item.trim()) {
+                            html += `<li>${index === 0 ? item.replace(/^\d+\./, '') : item}</li>`;
+                        }
+                    });
+                    html += '</ol>';
+                    return html;
+                });
+                // code block
+                content = content.replace(/```([^`]+)```/g, '<pre><code>$1</code></pre>');
+                // inline code
+                content = content.replace(/`([^`]+)`/g, '<code>$1</code>');
+                // links [text](url)
+                content = content.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
+                // blockquote
+                content = content.replace(/^&gt; (.*)/gm, '<blockquote>$1</blockquote>');
+
+                // highlight keywords
+                keywords.forEach(kw => {
+                    const pattern = new RegExp(`\\b(${kw})\\b`, 'gi');
+                    content = content.replace(pattern, '<span class="highlight-keyword">$1</span>');
+                });
+
+                bubble.innerHTML = content;
+            });
+        }
+
+        function scrollToBottom(behavior = 'smooth') {
+            const historyDiv = document.getElementById('history');
+            historyDiv.scrollTo({
+                top: historyDiv.scrollHeight,
+                behavior: behavior
+            });
+        }
+
+        function handleScroll() {
+            const historyDiv = document.getElementById('history');
+            const jumpButton = document.getElementById('jump-to-bottom');
+            if (historyDiv.scrollTop + historyDiv.clientHeight < historyDiv.scrollHeight - 100) {
+                jumpButton.classList.add('visible');
+            } else {
+                jumpButton.classList.remove('visible');
+            }
+        }
+
+        const chatForm = document.getElementById('chat-form');
+        const loadingIndicator = document.getElementById('loading-indicator');
+        const sendBtn = document.getElementById('send-btn');
+
+        chatForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            if (sendBtn.disabled) return;
+
+            const inputEl = document.getElementById('message-input');
+            const message = inputEl.value.trim();
+            if (!message) return;
+
+            inputEl.value = '';
+            sendBtn.disabled = true;
+
+            const historyDiv = document.getElementById('history');
+            const userTimestamp = getCurrentTimestamp();
+
+            const userMessageHTML = `
+                <div class="message-row user">
+                    <div class="message-content">
+                        <div class="bubble user">${message}</div>
+                        <div class="timestamp">${userTimestamp}</div>
+                    </div>
+                </div>
+            `;
+            historyDiv.insertAdjacentHTML('beforeend', userMessageHTML);
+            scrollToBottom();
+
+            loadingIndicator.style.display = 'flex';
+
+            fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message })
+            })
+            .then(async (res) => {
+                let data = {};
+                try {
+                    data = await res.json();
+                } catch (e) {
+                    throw new Error('Response bukan JSON (kemungkinan error di server).');
+                }
+
+                if (!res.ok || data.error) {
+                    throw new Error(data.error || 'Terjadi kesalahan saat memproses pesan.');
+                }
+
+                const botTimestamp = getCurrentTimestamp();
+                const botMessageHTML = `
+                    <div class="message-row">
+                        <div class="avatar">
+                            <img src="${BOT_AVATAR_URL}" alt="Bot Avatar">
+                        </div>
+                        <div class="message-content">
+                            <div class="bubble bot">${data.bot}</div>
+                            <div class="timestamp">${botTimestamp}</div>
+                        </div>
+                    </div>
+                `;
+                historyDiv.insertAdjacentHTML('beforeend', botMessageHTML);
+                formatMessages();
+                scrollToBottom();
+            })
+            .catch((err) => {
+                console.error(err);
+                alert(err.message || 'Terjadi kesalahan jaringan / server.');
+            })
+            .finally(() => {
+                loadingIndicator.style.display = 'none';
+                sendBtn.disabled = false;
+            });
+        });
+
+        // Quick replies
+        document.querySelectorAll('.quick-reply-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const message = this.textContent;
+                document.getElementById('message-input').value = message;
+                document.getElementById('message-input').focus();
+            });
+        });
+
+        // Jump to bottom button
+        document.getElementById('jump-to-bottom').addEventListener('click', function() {
+            scrollToBottom();
+        });
+
+        // Init
+        window.onload = function() {
+            loadingIndicator.style.display = 'none';
+            formatMessages();
+            scrollToBottom('auto');
+            document.getElementById('message-input').focus();
+            document.getElementById('history').addEventListener('scroll', handleScroll);
+        };
+
+        // Dropdown menu
+        const menuBtn = document.getElementById('menu-btn');
+        const dropdownContent = document.getElementById('dropdown-content');
+        menuBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            dropdownContent.classList.toggle('show');
+        });
+        window.addEventListener('click', function() {
+            if (dropdownContent.classList.contains('show')) {
+                dropdownContent.classList.remove('show');
+            }
+        });
+        dropdownContent.addEventListener('click', function(e) {
+            e.stopPropagation();
+        });
+
+        // Help button
+        document.getElementById('help-btn').addEventListener('click', function(e) {
+            e.preventDefault();
+            alert("ShoeniVerse Help:\n\n1. Ketik kebutuhan sepatu atau pilih quick reply.\n2. Bot akan bertanya detail agar rekomendasi lebih spesifik.\n3. Gunakan menu Settings untuk mengatur knowledge bot.\n\nUntuk bantuan lebih lanjut, silakan hubungi support.");
+        });
+
+        // Enable/disable send button berdasarkan isi input
+        document.getElementById('message-input').addEventListener('input', function() {
+            sendBtn.disabled = this.value.trim() === '';
+        });
+
+        // Enter untuk kirim, Shift+Enter untuk baris baru
+        document.getElementById('message-input').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                chatForm.dispatchEvent(new Event('submit'));
+            }
+        });
+    </script>
+</body>
+</html>
